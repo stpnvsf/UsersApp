@@ -29,7 +29,7 @@ namespace WebApplication4.Controllers
 
                     return BadRequest("Username and/or Password not specified");
 
-                var user = await _userRepository.GetByLoginAsync(login);
+                var user = await _userRepository.GetUserByLoginAsync(login);
                 if (user.Login.Equals(login) && user.Password.Equals(password))
                 {
                     var secretKey = new SymmetricSecurityKey
@@ -50,8 +50,7 @@ namespace WebApplication4.Controllers
                     );
 
                     var tokenString = new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
-
-
+                    
                     return Ok(new { Token = tokenString });
 
                 }
@@ -70,7 +69,7 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var result = await _userRepository.GetByLoginAsync(login);
+                var result = await _userRepository.GetUserByLoginAsync(login);
                 if (result == null)
                 {
                     return NotFound(login);
@@ -78,7 +77,6 @@ namespace WebApplication4.Controllers
                 var g = "";
                 if(result.Gender == 0) 
                     g = "Женщина";
-
                 if (result.Gender == 1) 
                     g = "Мужчина";
                 if (result.Gender == 2)
@@ -86,7 +84,7 @@ namespace WebApplication4.Controllers
                 
                 var active = result.RevokedBy == null ? "active" : "not active";
 
-                return Ok(new { Name = result.Name, Gender = g, Birthday = result.Birthday, active });
+                return Ok(new { Name = result.Name, Gender = g, Birthday = result.Birthday, active});
             }
             catch (Exception ex)
             {
@@ -116,7 +114,7 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var result = await _userRepository.GetByLoginAsync(login);
+                var result = await _userRepository.GetUserByLoginAsync(login);
                 if (result == null)
                 {
                     return NotFound(login);
@@ -158,14 +156,14 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var currentUser = await _userRepository.GetByLoginAsync(user.Login);
+                var currentUser = await _userRepository.GetUserByLoginAsync(user.Login);
                 if (currentUser != null)
                 {
                     return NotFound($"User {user.Login} already exists");
                 }
 
                 var name = this.User.Identity.Name;
-                var res = await _userRepository.AddAsync(user, name);
+                var res = await _userRepository.AddUserAsync(user, name);
                 return Ok(res);
             }
             catch (Exception ex)
@@ -180,7 +178,7 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var currentUser = await _userRepository.GetByLoginAsync(login);
+                var currentUser = await _userRepository.GetUserByLoginAsync(login);
                 if (currentUser == null)
                 {
                     return NotFound($"User {login} not found");
@@ -208,8 +206,8 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var currentUser = await _userRepository.GetByLoginAsync(newLogin);
-                var user = await _userRepository.GetByLoginAsync(login);
+                var currentUser = await _userRepository.GetUserByLoginAsync(newLogin);
+                var user = await _userRepository.GetUserByLoginAsync(login);
                 if (currentUser != null || user == null)
                 {
                     return NotFound($"User {login} not found or {newLogin}  already exists");
@@ -237,7 +235,7 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var currentUser = await _userRepository.GetByLoginAsync(login);
+                var currentUser = await _userRepository.GetUserByLoginAsync(login);
                 if (currentUser == null)
                 {
                     return NotFound($"User {login} not found");
@@ -265,7 +263,7 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                if (await _userRepository.GetByLoginAsync(login) == null)
+                if (await _userRepository.GetUserByLoginAsync(login) == null)
                 {
                     return NotFound($"User {login} not found");
                 }
@@ -286,13 +284,13 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var item = await _userRepository.GetByLoginAsync(login);
+                var item = await _userRepository.GetUserByLoginAsync(login);
                 if (item == null)
                 {
                     return NotFound(login);
                 }
 
-                var result = await _userRepository.Delete(login);
+                var result = await _userRepository.DeleteUserAsync(login);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -307,14 +305,14 @@ namespace WebApplication4.Controllers
         {
             try
             {
-                var item = await _userRepository.GetByLoginAsync(login);
+                var item = await _userRepository.GetUserByLoginAsync(login);
                 if (item == null)
                 {
                     return NotFound(login);
                 }
 
                 var name = this.User.Identity.Name;
-                var result = await _userRepository.DeleteSoft(login, name);
+                var result = await _userRepository.SoftDeleteUserAsync(login, name);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -322,6 +320,5 @@ namespace WebApplication4.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
     }
 }

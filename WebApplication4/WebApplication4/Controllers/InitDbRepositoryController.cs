@@ -7,7 +7,6 @@ namespace WebApplication4.Controllers
     [ApiController]
     public sealed class InitDbRepositoryController : ControllerBase
     {
-
         private readonly IInitDb _initDb;
 
         public InitDbRepositoryController(IInitDb initDb)

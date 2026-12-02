@@ -1,8 +1,18 @@
 {
   "version": 2,
-  "dgSpecHash": "yqeBm6Mrdq2pw3byl+/AbD2aOfPmtqr5W19Oya+UL75zRAJi3MbSRbN5mJKpfTBwBIfoS3Lod2tYIkJv2W2FQQ==",
+  "dgSpecHash": "tkNw7/Yai0w=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Dori\\Новая папка\\WebApplication4\\Application\\Application.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "/Users/kunduz/RiderProjects/UsersApp/WebApplication4/Application/Application.csproj",
+  "expectedPackageFiles": [
+    "/Users/kunduz/.nuget/packages/automapper/17.0.0/automapper.17.0.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.0/microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.0/microsoft.extensions.logging.abstractions.10.0.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.extensions.options/10.0.0/microsoft.extensions.options.10.0.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.extensions.primitives/10.0.0/microsoft.extensions.primitives.10.0.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.identitymodel.abstractions/8.14.0/microsoft.identitymodel.abstractions.8.14.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.identitymodel.jsonwebtokens/8.14.0/microsoft.identitymodel.jsonwebtokens.8.14.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.identitymodel.logging/8.14.0/microsoft.identitymodel.logging.8.14.0.nupkg.sha512",
+    "/Users/kunduz/.nuget/packages/microsoft.identitymodel.tokens/8.14.0/microsoft.identitymodel.tokens.8.14.0.nupkg.sha512"
+  ],
   "logs": []
 }

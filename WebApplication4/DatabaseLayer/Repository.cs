@@ -3,14 +3,11 @@ using System.Data.SqlClient;
 using Dapper;
 using Application;
 using Microsoft.Extensions.Configuration;
-using System.Reflection.Metadata;
-using System.Xml.Linq;
 
 namespace DatabaseLayer
 {
     public sealed class Repository : IRepository
     {
-
         private readonly string _connectionString;
 
         public Repository(IConfiguration configuration)
@@ -18,76 +15,63 @@ namespace DatabaseLayer
             _connectionString = configuration.GetConnectionString("Database");
         }
 
-        public async Task<int> AddAsync(UserDTO user, string createdBy)
+        public async Task<int> AddUserAsync(UserDTO user, string createdBy)
         {
             await using (var db = new SqlConnection(_connectionString))
             {
-                try
+                var userParameters = new
                 {
-                    var userParameters = new
-                    {
-                        Login = user.Login,
-                        Password = user.Password,
-                        Name = user.Name,
-                        Gender = user.Gender,
-                        Birthday = user.Birthday,
-                        Admin = user.Admin,
-                        CreatedOn = user.CreatedOn,
-                        CreatedBy = user.CreatedBy,
-                    };
+                    Login = user.Login,
+                    Password = user.Password,
+                    Name = user.Name,
+                    Gender = user.Gender,
+                    Birthday = user.Birthday,
+                    Admin = user.Admin,
+                    CreatedOn = user.CreatedOn,
+                    CreatedBy = user.CreatedBy,
+                };
 
-                    var userInsert = """
-                         INSERT INTO [User] (
-                            Login, 
-                            Password, 
-                            Name, 
-                            Gender, 
-                            Birthday, 
-                            Admin ,
-                            CreatedOn, 
-                            CreatedBy 
-                         )
-                         OUTPUT INSERTED.Guid
-                         VALUES (
-                            @Login,
-                            @Password,
-                            @Name,
-                            @Gender,
-                            @Birthday,
-                            @Admin,
-                            @CreatedOn,
-                            @CreatedBy
-                         )
-                         """;
-                    var userId = await db.QuerySingleAsync<int>(userInsert, userParameters);
+                var userInsert = """
+                                 INSERT INTO [User] (
+                                    Login, 
+                                    Password, 
+                                    Name, 
+                                    Gender, 
+                                    Birthday, 
+                                    Admin ,
+                                    CreatedOn, 
+                                    CreatedBy 
+                                 )
+                                 OUTPUT INSERTED.Guid
+                                 VALUES (
+                                    @Login,
+                                    @Password,
+                                    @Name,
+                                    @Gender,
+                                    @Birthday,
+                                    @Admin,
+                                    @CreatedOn,
+                                    @CreatedBy
+                                 )
+                                 """;
+                var userId = await db.QuerySingleAsync<int>(userInsert, userParameters);
 
-                    return userId;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return userId;
             }
         }
-        public async Task<UserDTO> GetByLoginAsync(string login)
+        
+        public async Task<UserDTO> GetUserByLoginAsync(string login)
         {
             await using (var db = new SqlConnection(_connectionString))
             {
-                try
-                {
-                    var user = """
-                     SELECT *
-                     FROM [User]
-                     WHERE Login = @Login
-                     """;
-                    var userId = await db.QuerySingleAsync<UserDTO>(user, new { Login = login });
+                var user = """
+                           SELECT *
+                           FROM [User]
+                           WHERE Login = @Login
+                           """;
+                var userId = await db.QuerySingleAsync<UserDTO>(user, new { Login = login });
 
-                    return userId;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return userId;
             }
         }
 
@@ -134,57 +118,42 @@ namespace DatabaseLayer
             }
         }
 
-        public async Task<int> Delete(string login)
+        public async Task<int> DeleteUserAsync(string login)
         {
             using (IDbConnection db = new SqlConnection(_connectionString))
             {
-                try
-                {
-                    string query = $"""
-                                    DELETE 
-                                    FROM [User]
-                                    WHERE Login = @Login
-                                    """;
-                    var result = await db.QuerySingleAsync(query, new { Login = login });
+                string query = $"""
+                                DELETE 
+                                FROM [User]
+                                WHERE Login = @Login
+                                """;
+                var result = await db.QuerySingleAsync(query, new { Login = login });
 
-                    return result;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return result;
             }
         }
-
-
-        public async Task<int> DeleteSoft(string login, string name)
+        
+        public async Task<int> SoftDeleteUserAsync(string login, string name)
         {
             using (IDbConnection db = new SqlConnection(_connectionString))
             {
-                try
+                var userParameters = new
                 {
-                    var userParameters = new
-                    {
-                        Login = login,
-                        RevokedBy = name,
-                        RevokedOn = DateTime.Now
-                    };
+                    Login = login,
+                    RevokedBy = name,
+                    RevokedOn = DateTime.Now
+                };
 
-                    string query = $"""
-                                    UPDATE [User]
-                                    SET 
-                                    RevokedOn = @RevokedOn,
-                                    RevokedBy = @RevokedBy
-                                    WHERE Login = @Login
-                                    """;
-                    var result = await db.QuerySingleAsync<int>(query, userParameters);
+                string query = $"""
+                                UPDATE [User]
+                                SET 
+                                RevokedOn = @RevokedOn,
+                                RevokedBy = @RevokedBy
+                                WHERE Login = @Login
+                                """;
+                var result = await db.QuerySingleAsync<int>(query, userParameters);
 
-                    return result;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return result;
             }
         }
 
@@ -192,22 +161,15 @@ namespace DatabaseLayer
         {
             await using (var db = new SqlConnection(_connectionString))
             {
-                try
-                {
-                    var user = """
-                     SELECT *
-                     FROM [User]
-                     WHERE RevokedOn = 0 or RevokedOn is null
-                     ORDER BY CreatedOn;
-                     """;
-                    var users = await db.QueryAsync<UserDTO>(user);
+                var user = """
+                           SELECT *
+                           FROM [User]
+                           WHERE RevokedOn = 0 or RevokedOn is null
+                           ORDER BY CreatedOn;
+                           """;
+                var users = await db.QueryAsync<UserDTO>(user);
 
-                    return (List<UserDTO>)users;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return (List<UserDTO>)users;
             }
         }
 
@@ -215,25 +177,17 @@ namespace DatabaseLayer
         {
             await using (var db = new SqlConnection(_connectionString))
             {
-                try
-                {
-                    var user = """
-                     SELECT *
-                     FROM [User]
-                     WHERE DATEDIFF(YEAR , Birthday , (SELECT CONVERT (date, CURRENT_TIMESTAMP) )) >= @Age;
-                     """;
-                    var users = await db.QueryAsync<UserDTO>(user, new { Age = age});
+                var user = """
+                           SELECT *
+                           FROM [User]
+                           WHERE DATEDIFF(YEAR , Birthday , (SELECT CONVERT (date, CURRENT_TIMESTAMP) )) >= @Age;
+                           """;
+                var users = await db.QueryAsync<UserDTO>(user, new { Age = age});
 
-                    return (List<UserDTO>)users;
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
+                return (List<UserDTO>)users;
             }
         }
-
-
+        
         public async Task<int> RecoverUserAsync(string login)
         {
             using (IDbConnection db = new SqlConnection(_connectionString))
@@ -270,7 +224,6 @@ namespace DatabaseLayer
                         Password = password,
                         ModifiedOn = DateTime.Now,
                         ModifiedBy = name
-
                     };
 
                     string query = $"""
@@ -356,6 +309,5 @@ namespace DatabaseLayer
                 }
             }
         }
-
     }
 }
